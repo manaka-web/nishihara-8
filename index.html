@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport"
+  content="width=device-width,
+           initial-scale=1.0,
+           user-scalable=no,
+           viewport-fit=cover" />
+<title>360° Virtual Tour</title>
+
+<style>
+/* =========================
+   基本
+   ========================= */
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: sans-serif;
+  touch-action: none;
+}
+
+#panoWrapper {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: #000;
+}
+
+#pano {
+  width: 100%;
+  height: 100%;
+}
+
+/* =========================
+   上部：シーン名（表示専用）
+   ========================= */
+#topBar {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+
+  max-width: calc(100% - 24px);
+  padding: 8px 14px;
+  border-radius: 999px;
+
+  background: rgba(0,0,0,0.45);
+  color: #fff;
+
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* =========================
+   下部：三分割ナビ（◀︎ 🗺 ▶︎）
+   ========================= */
+#bottomNav {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 1000;
+
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+
+  width: min(92vw, 360px);
+  padding: 8px 12px;          /* ← これ1本に */
+  border-radius: 999px;
+
+  background: rgba(0,0,0,0.45);
+}
+
+
+#btnNext {
+  box-shadow: 0 0 0 2px rgba(0,0,0,0.1);
+}
+
+#btnNext {
+  transform: translateX(80px) scale(1);
+}
+
+
+/* 共通ボタン */
+.navBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  font-weight: 800;
+  min-width: 0;
+}
+
+.navBtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* 左右：移動 */
+.navSide {
+  width: 56px;
+  height: 56px;
+  font-size: 22px;
+  background: #fff;
+  color: #222;
+}
+
+/* 中央：フロアマップ */
+.navCenter {
+  width: 64px;
+  height: 64px;
+  font-size: 26px;
+  background: #2b7cff;
+  color: #fff;
+  box-shadow: 0 0 0 6px rgba(43,124,255,0.25);
+}
+
+.navBtn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+/* =========================
+   🗺 フロアマップ Overlay
+   ========================= */
+#floorMapOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  z-index: 9000;
+  display: none;
+  justify-content: center;
+  align-items: center;
+}
+
+#floorMapContainer {
+  position: relative;
+}
+
+#floorMapImage {
+  max-width: 90vw;
+  max-height: 90dvh;
+  border-radius: 8px;
+  background: #fff;
+}
+
+/* フロアマップピン */
+.floorMapPin {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ff4444;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  box-shadow: 0 0 0 3px rgba(255,68,68,0.4);
+}
+
+/* =========================
+   📱 iOS Safari 補正
+   ========================= */
+@supports (-webkit-touch-callout: none) {
+  #bottomNav {
+    bottom: 56px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="panoWrapper">
+  <div id="pano"></div>
+
+  <!-- シーン名 -->
+  <div id="topBar">
+    <span id="sceneTitle">読み込み中…</span>
+  </div>
+
+  <!-- 三分割ナビ -->
+  <div id="bottomNav">
+    <button id="btnPrev" class="navBtn navSide" aria-label="前のシーン">◀</button>
+    <button id="btnFloorMap" class="navBtn navCenter" aria-label="フロアマップ">🗺</button>
+    <button id="btnNext" class="navBtn navSide" aria-label="次のシーン">▶</button>
+  </div>
+</div>
+
+<!-- 🗺 フロアマップ -->
+<div id="floorMapOverlay" aria-hidden="true">
+  <div id="floorMapContainer">
+    <img id="floorMapImage" src="floor_map.png" alt="フロアマップ">
+  </div>
+</div>
+
+<script src="./libs/marzipano.js"></script>
+<script src="./tour.js"></script>
+
+</body>
+</html>
+
+
